@@ -118,7 +118,10 @@ export const actualizarMenu = async (req, res) => {
 
         menu.nombre = nombre || menu.nombre;
         menu.categoria = categoria || menu.categoria;
-        precio !== undefined ? precio : menu.precio
+            
+        if (precio !== undefined && precio !== '') {
+          menu.precio = Number(precio);
+        }
 
         const actualizar = await menu.save();
 
@@ -189,35 +192,26 @@ export const activarMenu = async (req, res) => {
     }
 }
 
-export const eliminarMenu = async (req, res) => { 
-    try {
-        const { id } = req.params;
-        
-        const menu = await Menu.findById(id);
-        if(!id){
-            return res.status(404).json({
-                mensaje: "No se ha encontrado el id"
-            })
-        }
+export const eliminarMenu = async (req, res) => {
+  try {
+    const { id } = req.params;
 
-        if (menu.fecha_eliminado) {
-            return res.status(400).json({
-                mensaje: 'El menú ya fue eliminado previamente'
-            });
-        }
+    const menuEliminado = await Menu.findByIdAndDelete(id);
 
-        menu.fecha_eliminado = new Date();
-        const menuEliminado = await menu.save();
-
-        res.status(200).json({
-            mensaje: 'El menú ha sido eliminado con éxito',
-            data: menuEliminado
-        });
-        
-    } catch (error) {
-        res.status(500).json({
-            mensaje: "No se ha podido eliminar el menu",
-            error: error.message
-        })
+    if (!menuEliminado) {
+      return res.status(404).json({
+        mensaje: 'No se ha encontrado el ítem del menú'
+      });
     }
-}
+
+    res.status(200).json({
+      mensaje: 'El menú ha sido eliminado con éxito',
+      data: menuEliminado
+    });
+  } catch (error) {
+    res.status(500).json({
+      mensaje: 'No se ha podido eliminar el menú',
+      error: error.message
+    });
+  }
+};

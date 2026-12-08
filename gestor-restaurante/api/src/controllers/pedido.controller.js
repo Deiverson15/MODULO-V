@@ -165,27 +165,19 @@ export const actualizarEstadoPedido = async (req, res) => {
 
 export const eliminarPedido = async (req, res) => {
   try {
-    const pedido = await Pedido.findById(req.params.id);
+    const { id } = req.params;
 
-    if (!pedido) {
+    const pedidoEliminado = await Pedido.findByIdAndDelete(id);
+
+    if (!pedidoEliminado) {
       return res.status(404).json({
         mensaje: 'Pedido no encontrado.'
       });
     }
 
-    if (pedido.fecha_eliminacion) {
-      return res.status(409).json({
-        mensaje: 'El pedido ya se encuentra eliminado.'
-      });
-    }
-
-    pedido.fecha_eliminacion = new Date();
-    await pedido.save();
-
     return res.status(200).json({
       mensaje: 'Pedido ha sido eliminado.',
-      id: req.params.id,
-      fecha_eliminacion: pedido.fecha_eliminacion
+      id
     });
   } catch (error) {
     return res.status(500).json({

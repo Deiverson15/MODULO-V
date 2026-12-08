@@ -1,4 +1,5 @@
 import express from 'express';
+import cors from 'cors';
 import 'dotenv/config';
 import conectarDB from './src/config/db.js';
 import categoriaRoutes from './src/routes/categoria.routes.js';
@@ -11,6 +12,7 @@ const BASE_PATH = process.env.BASE_API_PATH || '/api';
 
 conectarDB();
 
+app.use(cors());
 app.use(express.json());
 
 app.use(`${BASE_PATH}/categorias`, categoriaRoutes);

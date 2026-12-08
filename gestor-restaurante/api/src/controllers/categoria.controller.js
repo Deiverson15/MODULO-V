@@ -43,36 +43,26 @@ export const obtenerCategorias = async (req, res) => {
     }
 }
 
-export const eliminarCategoria = async (req, res) => { 
-    try {
-        const {id} = req.params;
+export const eliminarCategoria = async (req, res) => {
+  try {
+    const { id } = req.params;
 
-        const buscar = await Categoria.findById(id);
+    const categoriaEliminada = await Categoria.findByIdAndDelete(id);
 
-        if (!buscar) {
-            return res.status(404).json({
-                mensaje: 'No se encontró la categoría'
-            });
-        }
-
-        if(buscar.fecha_eliminacion){
-            return res.status(404).json({
-                mensaje: "Esta categoria ya fue eliminada"
-            })
-        }
-
-        buscar.fecha_eliminacion = new Date();
-        const categoriaAEliminar = await buscar.save();
-
-
-        res.status(200).json({
-            mensaje: "Se ha elimado con exito la categoria",
-            data: categoriaAEliminar,
-        })
-    } catch (error) {
-        res.status(500).json({
-            mensaje: "No se ha podido eliminar la categoria",
-            error: error.message
-        })
+    if (!categoriaEliminada) {
+      return res.status(404).json({
+        mensaje: 'No se encontró la categoría'
+      });
     }
-}
+
+    res.status(200).json({
+      mensaje: 'Se ha eliminado con éxito la categoría',
+      data: categoriaEliminada
+    });
+  } catch (error) {
+    res.status(500).json({
+      mensaje: 'No se ha podido eliminar la categoría',
+      error: error.message
+    });
+  }
+};
