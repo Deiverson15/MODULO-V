@@ -47,67 +47,78 @@ export const crearTarea = async (req,res) =>{
     }
 }
 
-export const obtenerTareasInCompletas = async (req, res) => {
-    try {
-        const buscarTareas = await Tarea.find({completado: false})
+const filtroActivas = {
+  $or: [{ fecha_eliminacion: { $exists: false } }, { fecha_eliminacion: null }],
+};
 
-        res.status(200).json({
-            mensaje: "Busqueda exitosa...",
-            data: buscarTareas,
-            total: buscarTareas.length
-        })
-    } catch (error) {
-        res.status(500).json({
-            mensaje: "Error al encontrar la tarea",
-            error: error.message
-        })
-    }
-}
+export const obtenerTareasInCompletas = async (req, res) => {
+  try {
+    const buscarTareas = await Tarea.find({
+      completado: false,
+      ...filtroActivas,
+    });
+
+    res.status(200).json({
+      mensaje: "Busqueda exitosa...",
+      data: buscarTareas,
+      total: buscarTareas.length,
+    });
+  } catch (error) {
+    res.status(500).json({
+      mensaje: "Error al encontrar la tarea",
+      error: error.message,
+    });
+  }
+};
 
 export const obtenerTareasCompletas = async (req, res) => {
-    try {
-        const buscarTareas = await Tarea.find({completado: true})
+  try {
+    const buscarTareas = await Tarea.find({
+      completado: true,
+      ...filtroActivas,
+    });
 
-        res.status(200).json({
-            mensaje: "Busqueda exitosa...",
-            data: buscarTareas,
-            total: buscarTareas.length
-        })
-    } catch (error) {
-        res.status(500).json({
-            mensaje: "Error al encontrar la tarea",
-            error: error.message
-        })
+    res.status(200).json({
+      mensaje: "Busqueda exitosa...",
+      data: buscarTareas,
+      total: buscarTareas.length,
+    });
+  } catch (error) {
+    res.status(500).json({
+      mensaje: "Error al encontrar la tarea",
+      error: error.message,
+    });
+  }
+};
+
+export const obtenerTareasPorCategoria = async (req, res) => {
+  try {
+    const { categoria } = req.params;
+
+    const obtenerCategoria = await Tarea.find({
+      categoria,
+      ...filtroActivas,
+    });
+
+    if (obtenerCategoria.length === 0) {
+      return res.status(404).json({
+        mensaje: "No hay tareas encontradas en esa categoria",
+        totales: obtenerCategoria.length,
+      });
+    } else {
+      res.status(200).json({
+        mensaje: "Busqueda Exitosa",
+        data: obtenerCategoria,
+        totales: obtenerCategoria.length,
+      });
     }
-}
-
-export const obtenerTareasPorCategoria = async (req,res) =>{
-
-    try {
-        const {categoria} = req.params;
-
-        const obtenerCategoria = await Tarea.find({categoria});
-
-        if(obtenerCategoria.length === 0){
-            return res.status(404).json({
-                mensaje: "No hay tareas encontradas en esa categoria",
-                totales: obtenerCategoria.length
-            });
-        }else{
-            res.status(200).json({
-                mensaje: "Busqueda Exitosa",
-                data: obtenerCategoria,
-                totales: obtenerCategoria.length
-            })
-        }
-    } catch (error) {
-        res.status(500).json({
-            mensaje: "Error al encontrar la tarea",
-            error: error.message
-        })
-    }
-    
-}
+  } catch (error) {
+    res.status(500).json({
+      mensaje: "Error al encontrar la tarea",
+      error: error.message,
+    });
+  }
+};
 
 export const actualizarTarea = async (req,res) =>{
     try {
@@ -199,39 +210,26 @@ export const completarTarea = async(req,res) =>{
     
 }
 
-export const eliminarTarea = async(req,res) =>{
+export const eliminarTarea = async (req, res) => {
+  try {
+    const { id } = req.params;
 
-    try {
-        const {id} = req.params;
+    const tareaEliminada = await Tarea.findByIdAndDelete(id);
 
-        const buscarTarea = await Tarea.findById(id);
-
-        if(!buscarTarea){
-            return res.status(404).json({
-                mensaje: "No se encontro la tarea"
-            })
-        }
-
-        if(buscarTarea.fecha_eliminacion){
-            return res.status(400).json({
-                mensaje: "Ya la tarea fue eliminada previamente"
-            })
-        }
-
-        buscarTarea.fecha_eliminacion = new Date();
-
-        const tareaEliminada = await buscarTarea.save();
-
-        res.status(200).json({
-            mensaje: "Tarea eliminada con exito",
-            data: tareaEliminada
-        })
-    
-    } catch (error) {
-        res.status(500).json({
-            mensaje: 'Error al eliminar la tarea',
-            error: error.message
-        });
+    if (!tareaEliminada) {
+      return res.status(404).json({
+        mensaje: "No se encontro la tarea"
+      });
     }
 
-}
+    res.status(200).json({
+      mensaje: "Tarea eliminada permanentemente de la base de datos",
+      data: tareaEliminada
+    });
+  } catch (error) {
+    res.status(500).json({
+      mensaje: "Error al eliminar la tarea",
+      error: error.message
+    });
+  }
+};
